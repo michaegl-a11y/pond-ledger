@@ -112,7 +112,7 @@ if(!C.SUPABASE_URL||C.SUPABASE_URL.indexOf("PASTE")===0){$("cfg").hidden=false;r
 var sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
 var S={ponds:[],recs:[]};
 var today=new Date().toISOString().slice(0,10);
-function money(n){return "$"+Math.round(n).toLocaleString()}
+function money(n){return "₦"+Math.round(n).toLocaleString("en-NG")}
 function num(n){return Math.round(n).toLocaleString()}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function pname(id){var p=S.ponds.filter(function(x){return x.id===id})[0];return p?p.name:"Removed pond"}
@@ -129,89 +129,4 @@ else if(x.type==="feed"){o.feed+=q;o.cost+=a}
 else{o.cost+=a}});
 o.left=o.stocked-o.sold-o.lost;
 o.mort=o.stocked?o.lost/o.stocked*100:0;
-return o}
-
-function renderOv(){
-var t=stats(),h="",pr=t.rev-t.cost;
-h+='<div class="kpis"><div class="kpi main"><span>Fish in stock</span><b>'+num(t.left)+'</b></div>';
-h+='<div class="kpi"><span>Revenue</span><b>'+money(t.rev)+'</b></div>';
-h+='<div class="kpi"><span>Costs</span><b>'+money(t.cost)+'</b></div>';
-h+='<div class="kpi"><span>Profit so far</span><b class="'+(pr>=0?"pos":"neg")+'">'+(pr<0?"-":"")+money(Math.abs(pr))+'</b></div>';
-h+='<div class="kpi"><span>Feed used</span><b>'+num(t.feed)+' kg</b></div>';
-h+='<div class="kpi"><span>Mortality</span><b>'+t.mort.toFixed(1)+'%</b></div></div><h2>By pond</h2>';
-var max=Math.max.apply(null,S.ponds.map(function(p){return stats(p.id).stocked}).concat([1]));
-S.ponds.forEach(function(p){
-var s=stats(p.id),pct=Math.max(0,Math.min(100,s.left/max*100));
-h+='<div class="pond"><div class="fill" style="height:'+pct+'%"></div><div class="in"><div><h3>'+esc(p.name)+'<span class="tag">'+esc(p.species)+'</span>'+(s.mort>5?'<span class="tag bad">High losses</span>':'')+'</h3><small>'+num(s.feed)+' kg feed · '+s.mort.toFixed(1)+'% lost · '+money(s.rev-s.cost)+' net</small></div><div class="n">'+num(s.left)+'<br><small>fish</small></div></div></div>'});
-if(!S.ponds.length)h+='<p class="sub">No ponds yet. Add your first one in the Ponds tab.</p>';
-$("ov").innerHTML=h}
-
-var labels={stock:"Stocked",sale:"Sale",mortality:"Lost",feed:"Feed",expense:"Expense"};
-function renderLog(){
-var cur=$("pond").value;
-$("pond").innerHTML=S.ponds.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+' ('+esc(p.species)+')</option>'}).join("");
-if(cur)$("pond").value=cur;
-var l=S.recs.slice(0,12);
-$("recent").innerHTML=l.length?l.map(function(x){
-var q=x.type==="feed"?num(x.qty)+" kg":x.type==="expense"?"":num(x.qty)+" fish",sale=x.type==="sale";
-return '<li><div><b>'+labels[x.type]+'</b> '+q+'<small>'+esc(pname(x.pond_id))+' · '+x.rec_date+(x.note?' · '+esc(x.note):'')+'</small></div><div class="'+(sale?"pos":"")+'">'+(+x.amount?(sale?"+":"-")+money(x.amount):"")+'</div></li>'}).join(""):'<li>No records yet. Save your first one above.</li>'}
-
-function renderPonds(){
-$("plist").innerHTML=S.ponds.map(function(p){
-return '<li><div><b>'+esc(p.name)+'</b><small>'+esc(p.species)+'</small></div><button class="btn ghost" data-del="'+p.id+'">Remove</button></li>'}).join("")||'<li>No ponds yet.</li>'}
-
-function all(){renderOv();renderLog();renderPonds()}
-
-async function load(){
-var a=await sb.from("ponds").select("*").order("created_at");
-var b=await sb.from("records").select("*").order("rec_date",{ascending:false}).order("created_at",{ascending:false});
-if(a.error||b.error){$("msg").className="msg err";$("msg").textContent="Could not load data. Check your connection and the setup steps.";return}
-S.ponds=a.data;S.recs=b.data;all()}
-
-async function show(session){
-$("login").hidden=!!session;$("app").hidden=!session;
-if(session){$("who").textContent=session.user.email;await load()}}
-
-sb.auth.getSession().then(function(r){show(r.data.session)});
-sb.auth.onAuthStateChange(function(ev,s){if(ev==="SIGNED_OUT")show(null)});
-
-$("lf").onsubmit=async function(e){
-e.preventDefault();$("lmsg").textContent="";
-var r=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
-if(r.error){$("lmsg").textContent="Wrong email or password. Try again.";return}
-$("pw").value="";show(r.data.session)};
-$("out").onclick=function(){sb.auth.signOut()};
-
-document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){
-document.querySelectorAll("nav button").forEach(function(x){x.setAttribute("aria-selected",x===b)});
-["ov","lg","pd"].forEach(function(id){$(id).hidden=id!==b.dataset.t})}});
-
-$("type").onchange=function(){
-var t=this.value;
-$("qlab").textContent=t==="feed"?"Feed (kg)":t==="expense"?"Not needed":"Number of fish";
-$("qty").disabled=t==="expense";if(t==="expense")$("qty").value=""};
-$("date").value=today;
-
-$("f").onsubmit=async function(e){
-e.preventDefault();var m=$("msg");m.className="msg";
-if(!$("pond").value){m.className="msg err";m.textContent="Add a pond first in the Ponds tab.";return}
-var t=$("type").value;
-if(t!=="expense"&&!(+$("qty").value>0)){m.className="msg err";m.textContent="Enter a quantity greater than 0.";return}
-var r=await sb.from("records").insert({pond_id:$("pond").value,type:t,qty:+$("qty").value||0,amount:+$("amt").value||0,note:$("note").value.trim(),rec_date:$("date").value||today});
-if(r.error){m.className="msg err";m.textContent="Could not save. Try again.";return}
-$("qty").value="";$("amt").value="";$("note").value="";m.textContent="Saved.";await load()};
-
-$("pf").onsubmit=async function(e){
-e.preventDefault();
-var r=await sb.from("ponds").insert({name:$("pn").value.trim(),species:$("ps").value.trim()});
-if(r.error){$("pmsg").className="msg err";$("pmsg").textContent="Could not add the pond. Try again.";return}
-$("pmsg").textContent="";$("pn").value="";$("ps").value="";await load()};
-
-$("plist").onclick=async function(e){
-var id=e.target.dataset&&e.target.dataset.del;if(!id)return;
-if(e.target.dataset.sure){await sb.from("ponds").delete().eq("id",id);await load();return}
-e.target.dataset.sure="1";e.target.textContent="Tap again to remove (deletes its records)"};
-})();
-</script>
-</body>
-</html>
+return
