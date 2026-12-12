@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pond Ledger</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f1;--sf:#fff;--ink:#0f2a2e;--mut:#4f666a;--line:#d4e0de;--red:#a63a2a;--w:#1f6f78;--grn:#3f7a2a;--lk:#1f6f78;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1d20;--sf:#14292d;--ink:#e6f0ee;--mut:#9bb3b7;--line:#244148;--red:#e5806f;--grn:#a3c264;--lk:#5cb8c2;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top,0) 0 0}
+main{max-width:430px;margin:0 auto;padding:12px 16px 100px}
+h1{font-size:30px;font-weight:800;margin:6px 0 2px;letter-spacing:-.02em}h2{font-size:18px;margin:20px 0 8px}
+.mut{color:var(--mut);font-size:13px}
+button,select,input{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #c8922a;outline-offset:2px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin-bottom:10px}
+.hero{background:var(--w);color:#fff;border-radius:14px;padding:16px;margin:14px 0 10px}.hero b{font-size:48px;line-height:1.1;display:block}.hero span{font-size:13px;color:#e2f4f4}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.g3 div{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:10px}.g3 span{font-size:12px;color:var(--mut);display:block}.g3 b{font-size:16px}
+.r{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.r:last-child{border:0}.r b{white-space:nowrap}.r div:first-child{min-width:0}
+.bar{height:6px;border-radius:3px;background:var(--line);margin:4px 0 8px}.bar i{display:block;height:6px;border-radius:3px;background:var(--w)}
+.b{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font-weight:600;font-size:14px}
+.b.p{background:var(--w);border-color:var(--w);color:#fff}.b.d{color:var(--red)}.b.f{width:100%;padding:12px}
+.row{display:flex;gap:6px;margin:10px 0}.row>*{flex:1}
+.chip{padding:6px 12px;border-radius:99px;margin:0 6px 6px 0;font-size:14px}.chip.on,.seg.on{background:var(--w);color:#fff;border-color:var(--w)}
+form{display:grid;gap:10px}label{display:grid;gap:3px;font-size:14px;color:var(--mut)}
+input,select{padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{min-height:20px;margin:0;font-weight:600;color:var(--grn)}.msg.e{color:var(--red)}
+.box{background:var(--w);color:#fff;border-radius:12px;padding:12px;margin-bottom:10px}.box b{font-size:28px;display:block}.box span{font-size:13px;color:#e2f4f4}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--red);color:var(--bg);margin-left:6px}.bk{background:none;border:0;color:var(--lk);font-weight:600;font-size:15px;padding:6px 0;margin-bottom:4px}
+body.ro [data-add],body.ro [data-edit],body.ro [data-del],body.ro [data-delpay],body.ro [data-delpond],body.ro [data-delw],body.ro [data-go="wi"],body.ro [data-go="aj"],body.ro [data-go="st"],body.ro [data-go="tm"],body.ro [data-go="ac"],body.ro [data-feedgo],body.ro #pf,body.ro #pdf{display:none!important}
+body.st [data-del],body.st [data-delpay],body.st [data-delpond],body.st [data-delw],body.st [data-go="st"],body.st [data-go="tm"],body.st [data-go="ac"],body.st #pf,body.st #pdf{display:none!important}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav div{max-width:430px;margin:0 auto;display:flex}nav button{flex:1;padding:8px 0;border:0;background:none;color:var(--mut);font-size:13px;font-weight:600}
+nav button[aria-current]{color:var(--w);box-shadow:inset 0 -3px 0 var(--w)}
+@media (prefers-color-scheme:dark){nav button[aria-current]{color:#5cb8c2;box-shadow:inset 0 -3px 0 #5cb8c2}}
+[hidden]{display:none!important}#login{max-width:380px;margin:12vh auto 0}
+</style>
+</head>
+<body>
+<main>
+<section id="login" hidden><h1>Pond Ledger</h1><p class="mut">Sign in with the email your owner set up for you.</p>
+<form id="lf"><label>Email<input id="em" type="email" required autocomplete="username"></label><label>Password<input id="pw" type="password" required autocomplete="current-password"></label><button class="b p f">Sign in</button><p class="msg e" id="lmsg" role="alert"></p></form></section>
+<section id="blk" hidden><h1>Pond Ledger</h1><p class="msg e" id="blkm" role="alert"></p><button class="b f" data-out="1">Sign out</button></section>
+<div id="vb" hidden class="box" style="margin-top:6px"><span>Viewing as a view-only user.</span> <button class="b" data-sim="0" style="margin-top:6px">Exit</button></div>
+<div id="app" hidden>
+<section id="s-ho"></section><section id="s-mo" hidden></section><section id="s-fi" hidden></section><section id="s-pt" hidden></section><section id="s-mr" hidden></section>
+<section id="s-ad" hidden><button class="bk" data-back="1">‹ Back</button><h1 id="adt">Add record</h1>
+<form id="f">
+<label>Type<select id="type"><option value="feed">Feed</option><option value="expense">Other expense</option><option value="fuel">Fuel</option><option value="treatment">Medical treatment</option><option value="stock">Fish bought or added</option><option value="sale">Sale</option><option value="mortality">Fish lost</option></select></label>
+<label>Pond<select id="pond"></select></label>
+<div class="two"><label><span id="qlab">Number of fish</span><input id="qty" type="number" min="0" step="any" inputmode="decimal"></label><label>Amount (₦)<input id="amt" type="number" min="0" step="any" inputmode="decimal"></label></div>
+<div class="two"><label>Date (can be in the past)<input id="date" type="date" required></label><label>Paid by<input id="paid" type="text" placeholder="Me"></label></div>
+<div id="feedf" class="two"><label>Pellet size (mm)<input id="mm" type="number" step="any" inputmode="decimal"></label><label>Bag size (kg)<input id="bkg" type="number" step="any" inputmode="decimal" placeholder="Blank if unknown"></label><label>Number of bags<input id="bgs" type="number" step="any" inputmode="decimal" value="1"></label><label>Brand<input id="brand" type="text"></label><label>Old bag finished before this one?<select id="fin"><option value="y">Yes</option><option value="n">No, feed left</option></select></label><label id="lftl" hidden>Feed left on the old bag (kg)<input id="lft" type="number" step="any" inputmode="decimal"></label></div>
+<div id="salef" class="two" hidden><label>Total weight (kg)<input id="skg" type="number" step="any" inputmode="decimal"></label><label>Price per kg (₦)<input id="spk" type="number" step="any" inputmode="decimal"></label><label style="grid-column:1/-1">Buyer<input id="buyer" type="text"></label></div><p class="mut" id="sinfo"></p>
+<div class="two" id="costf"><label>Kind of cost<select id="cls"><option value="operating">Operating</option><option value="infrastructure">Infrastructure (building work)</option></select></label><label>Repaid to you from sales?<select id="rec"><option value="yes">Yes, recoverable</option><option value="no">No, excluded</option></select></label></div>
+<label>Note or receipt<input id="note" type="text"></label>
+<p class="mut" id="hint"></p>
+<button class="b p f" id="sv">Save record</button><button type="button" class="b f" id="cancel" hidden>Cancel</button><p class="msg" id="msg" role="status"></p></form></section>
+<section id="s-wi" hidden><button class="bk" data-back="1">‹ Back</button><h1>Add weigh-in</h1><p class="mut">Weigh 15 to 20 fish from different parts of the pond, before feeding.</p>
+<form id="wif"><label>Date<input id="wd" type="date" required></label><label>Number of fish weighed<input id="wn" type="number" min="1" step="any" inputmode="decimal"></label>
+<div class="two"><label>Total weight of those fish<input id="ww" type="number" min="0" step="any" inputmode="decimal"></label><label>Unit<select id="wu"><option value="kg">kg</option><option value="g">g</option></select></label></div>
+<label>Note<input id="wnote" type="text"></label><div id="wres"></div><button class="b p f">Save weigh-in</button><p class="msg e" id="wm" role="alert"></p></form><div id="wlist"></div></section>
+<section id="s-aj" hidden><button class="bk" data-back="1">‹ Back</button><h1>Adjust count</h1><p class="mut">Fix the number of fish without counting it as a purchase or a loss.</p>
+<form id="ajf"><label>Change<select id="ajt"><option value="add">Add fish</option><option value="rem">Remove fish</option></select></label><label>Number of fish<input id="ajn" type="number" min="1" step="1" inputmode="numeric"></label>
+<label>Reason<select id="ajr"><option>Extra from the seller</option><option>Recount</option><option>Other</option></select></label><label>Date<input id="ajd" type="date"></label><label>Note<input id="ajx" type="text"></label><button class="b p f">Save adjustment</button><p class="msg e" id="ajm" role="alert"></p></form></section>
+<section id="s-st" hidden><button class="bk" data-back="1">‹ Back</button><h1>Settings</h1><p class="mut">Used for the estimates. You can change them any time.</p>
+<form id="stf"><label>Feed use per day, low (kg)<input id="s1" type="number" step="any" value="0.78"></label><label>Feed use per day, high (kg)<input id="s2" type="number" step="any" value="0.87"></label><label>Your share of profit (%)<input id="s3" type="number" step="any" value="60"></label><p class="mut">Your partner's share is the rest.</p><button class="b p f">Save settings</button><p class="msg e" id="sm" role="alert"></p></form></section>
+<section id="s-fc" hidden><button class="bk" data-back="1">‹ Back</button><h1>Harvest forecast</h1><p class="mut">An estimate from your latest weigh-in. Change the boxes to try different cases.</p>
+<form onsubmit="return false"><label>Target weight per fish (g)<input id="ft" type="number" step="any" value="400" inputmode="decimal"></label><label>Price retailers pay (₦ per kg)<input id="fp" type="number" step="any" placeholder="Ask a retailer" inputmode="decimal"></label>
+<div class="two"><label>Expected losses (%)<input id="fl" type="number" step="any" value="3"></label><label>Feed conversion (kg feed per kg gained)<input id="fx" type="number" step="any" value="1.5"></label><label>Daily feed (% of fish weight)<input id="fd" type="number" step="any" value="2"></label><label>Fuel per week (₦)<input id="ff" type="number" step="any" placeholder="From your records"></label></div></form>
+<h2>Forecast</h2><div id="fres"></div><p class="mut">Estimate only. Uses your latest weigh-in, your latest feed bag price and the fish count now. Medicine, labour and transport are not included. Update it after every weigh-in.</p></section>
+<section id="s-tm" hidden><button class="bk" data-back="1">‹ Back</button><h1>Team and roles</h1><p class="mut">Owner: everything. Staff: add and edit, no deleting. View only: can look, cannot change anything.</p>
+<div id="tmlist"></div><h2>Add a person</h2><form id="tf"><label>Email<input id="te" type="email" required></label><label>Name<input id="tn" type="text"></label><label>Role<select id="tr"><option value="viewer">View only</option><option value="staff">Staff</option><option value="owner">Owner</option></select></label><button class="b p f">Add person</button><p class="msg e" id="tm" role="alert"></p></form>
+<p class="mut">Create their login first in Supabase (Authentication, Users, Add user), then add the same email here.</p><button class="b f" data-sim="1">See the app as a view-only user</button></section>
+<section id="s-ac" hidden><button class="bk" data-back="1">‹ Back</button><h1>Activity</h1><p class="mut">Owner only. Shows sign-ins made through this app and changes made in it. Changes made directly in Supabase are not listed.</p><div id="aclist"></div></section>
+</div>
+<p class="msg e" id="cfg" role="alert" hidden>Setup needed: open config.js and paste your Supabase URL and anon key.</p>
+</main>
+<nav id="nav" hidden><div><button data-go="ho" data-n="ho">Home</button><button data-go="mo" data-n="mo">Money</button><button data-go="fi" data-n="fi">Fish</button><button data-go="pt" data-n="pt">Partners</button><button data-go="mr" data-n="mr">More</button></div></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+var C=window.PL_CONFIG||{};function $(i){return document.getElementById(i)}
+if(!C.SUPABASE_URL||C.SUPABASE_URL.indexOf("PASTE")===0){$("cfg").hidden=false;return}
+var sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+var SPLIT=0.6,LO=0.78,HI=0.87; /* your share, and assumed feed use in kg per day */
+var ME=null,EMAIL="",SIM=false,justLogged=false,LASTBE=null;
+var S={ponds:[],recs:[],paid:[],w:[],team:[],act:[]},editId=null,filt="all",view="sp",cur="ho";
+var today=new Date().toISOString().slice(0,10);
+var COST=["stock","feed","fuel","treatment","expense"];
+var LBL={adjustment:"Count adjustment",stock:"Fish bought",sale:"Sale",mortality:"Fish lost",feed:"Feed",fuel:"Fuel",treatment:"Medical treatment",expense:"Other expense"};
+function money(n){return (n<0?"-":"")+"₦"+Math.round(Math.abs(n)).toLocaleString("en-NG")}
+function num(n,d){return (+n).toLocaleString("en-NG",{maximumFractionDigits:d||0})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function day(s){return Math.round(Date.parse(s)/864e5)}
+function fd(s){var d=new Date(s+"T00:00:00");return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+function addDays(s,n){return fd(new Date((day(s)+Math.round(n))*864e5).toISOString().slice(0,10))}
+function R(t,s,r,c){return '<div class="r"><div><b style="white-space:normal">'+t+'</b>'+(s?'<div class="mut">'+s+'</div>':'')+'</div><b'+(c?' style="color:var(--'+c+')"':'')+'>'+(r||"")+'</b></div>'}
+function pname(id){var p=S.ponds.filter(function(x){return x.id===id})[0];return p?p.name:"Whole farm"}
+
+function tot(){
+var o={spent:0,excl:0,rec:0,sales:0,sold:0,lost:0,stocked:0,adj:0,cat:{}};
+S.recs.forEach(function(x){var a=+x.amount||0,q=+x.qty||0;
+if(COST.indexOf(x.type)>-1){o.spent+=a;if(x.recoverable===false)o.excl+=a;else o.rec+=a;
+var k=x.cost_class==="infrastructure"?"infra":x.type;var c=o.cat[k]||(o.cat[k]={t:0,n:0});c.t+=a;c.n++}
+if(x.type==="stock")o.stocked+=q;if(x.type==="adjustment")o.adj+=q;if(x.type==="sale"){o.sales+=a;o.sold+=q}if(x.type==="mortality")o.lost+=q});
+o.added=o.stocked+o.adj;o.fish=o.added-o.sold-o.lost;o.mort=o.added>0?o.lost/o.added*100:0;
+o.repaid=S.paid.reduce(function(s,p){return s+(+p.amount||0)},0);return o}
+
+function bags(){
+var f=S.recs.filter(function(x){return x.type==="feed"}).sort(function(a,b){return a.rec_date<b.rec_date?-1:a.rec_date>b.rec_date?1:0});
+return f.map(function(x,i){var kg=x.bag_kg?(+x.bag_kg)*(+x.bags||1):0,n=f[i+1],d=n?day(n.rec_date)-day(x.rec_date):null,st=kg+(+x.left_kg||0),us=kg?st-(n?(+n.left_kg||0):0):0;
+return{x:x,kg:kg,st:st,used:us,days:d,rate:(kg&&d>0&&us>0)?us/d:0}})}
+
+function home(t){
+var b=bags(),unk=b.filter(function(y){return !y.kg}).length,last=b[b.length-1],h='<h1>Home</h1><div class="mut">Catfish · '+S.ponds.length+(S.ponds.length===1?" pond":" ponds")+'</div>';
+h+='<div class="hero"><span>Fish in stock</span><b>'+num(t.fish)+'</b><span>'+num(t.added)+' bought or added · '+num(t.sold)+' sold · '+num(t.lost)+' lost · mortality '+num(t.mort,1)+'%'+(t.mort>5?' · High losses':'')+'</span></div>';
+h+='<div class="g3"><div><span>Spent</span><b>'+money(t.spent)+'</b></div><div><span>Sales</span><b>'+money(t.sales)+'</b></div><div><span>Still to repay</span><b>'+money(Math.max(0,t.rec-t.repaid))+'</b></div></div>';
+h+='<div class="row"><button class="b p" data-add="feed">+ Expense</button><button class="b" data-add="sale">+ Sale</button><button class="b" data-add="mortality">+ Loss</button><button class="b" data-go="wi">+ Weigh</button></div><h2>Needs attention</h2><div class="card">';
+var n=0;if(unk){h+=R(unk+(unk===1?" feed purchase has":" feed purchases have")+" no kg","Add the bag size if you find out",'<button class="b" data-feedgo="1" style="padding:4px 10px">Open</button>');n++}
+if(!S.w.length){h+=R("No fish weighed yet","Ask your partner to weigh 15 to 20 fish",'<button class="b" data-go="wi" style="padding:4px 10px">Add</button>');n++}
+if(last&&last.kg){var e=feedNow(last);h+=R("Feed in stock","About "+num(e.lo,1)+" to "+num(e.hi,1)+" kg left, runs out about "+e.out+" (estimate)","");n++}
+if(!n)h+=R("All clear","Nothing needs your attention","");
+h+='</div><h2>Harvest forecast</h2><div class="card">'+R("Estimated harvest","Set the target size and price",'<button class="b" data-go="fc" style="padding:4px 10px">Open</button>')+'</div>';
+return h}
+
+function feedNow(l){var el=Math.max(0,day(today)-day(l.x.rec_date));return{el:el,uLo:el*LO,uHi:el*HI,lo:Math.max(0,l.st-el*HI),hi:Math.max(0,l.st-el*LO),out:addDays(l.x.rec_date,l.st/HI)+" to "+addDays(l.x.rec_date,l.st/LO)}}
+
+function money_(t){
+var h='<h1>Money</h1><div class="row"><button class="b seg'+(view==="sp"?" on":"")+'" data-view="sp">Spending</button><button class="b seg'+(view==="sl"?" on":"")+'" data-view="sl">Sales</button></div>';
+var recs;
+if(view==="sp"){
+var names={feed:"Feed",infra:"Infrastructure",stock:"Fish bought",fuel:"Fuel",treatment:"Medical treatment",expense:"Other expenses"};
+h+='<div class="card"><div class="mut" style="padding-top:8px">Total spent</div><b style="font-size:32px">'+money(t.spent)+'</b>';
+Object.keys(t.cat).sort(function(a,b){return t.cat[b].t-t.cat[a].t}).forEach(function(k){var c=t.cat[k],p=t.spent?c.t/t.spent*100:0;
+h+='<div style="padding-top:8px"><div style="display:flex;justify-content:space-between"><b>'+names[k]+'</b><b>'+money(c.t)+'</b></div><div class="mut">'+c.n+(c.n===1?" entry":" entries")+' · '+Math.round(p)+'% of costs'+(k==="infra"?" · usually not repaid":"")+'</div><div class="bar"><i style="width:'+p+'%"></i></div></div>'});
+h+='</div><h2>Records</h2><div>';
+[["all","All"],["feed","Feed"],["fuel","Fuel"],["treatment","Treatment"],["stock","Fish"],["expense","Other"]].forEach(function(c){h+='<button class="b chip'+(filt===c[0]?" on":"")+'" data-filt="'+c[0]+'">'+c[1]+'</button>'});
+h+='</div>';recs=S.recs.filter(function(x){return COST.indexOf(x.type)>-1&&(filt==="all"||x.type===filt)})}
+else{recs=S.recs.filter(function(x){return x.type==="sale"});
+var sk=0,sa=0,sn=0;recs.forEach(function(x){if(+x.kg>0){sk+=+x.kg;sa+=+x.amount||0;sn+=+x.qty||0}});
+h+='<div class="card"><div class="mut" style="padding-top:8px">Sales so far</div><b style="font-size:32px">'+money(t.sales)+'</b>'+R("Fish sold","",num(t.sold))+(sk?R("Total weight","Sales with weight recorded",num(sk,1)+" kg")+R("Average price","",money(sa/sk)+" per kg")+(sn?R("Average fish at sale","",num(sk/sn*1000)+" g"):""):"")+'</div>';
+if(sk&&LASTBE){var df=sa/sk-LASTBE;h+='<div class="box"><span>Compared with your break-even</span><b>'+money(Math.abs(df))+' per kg '+(df>=0?"above":"below")+' it</b><span>Break-even '+money(LASTBE)+' per kg (from the harvest forecast). Your average sale price is '+money(sa/sk)+'.</span></div>'}
+h+='<h2>Sales</h2>'}
+var bm={};bags().forEach(function(y,i,a){bm[y.x.id]={y:y,last:i===a.length-1}});
+var sum=0;recs.forEach(function(x){sum+=+x.amount||0});
+h+='<div class="mut" style="margin:0 0 6px"><b>'+recs.length+(recs.length===1?" entry":" entries")+' · '+money(sum)+'</b></div><div class="card">';
+h+=recs.map(function(x){var sub=fd(x.rec_date)+(x.recoverable===false?" · not repaid":"")+(x.note?" · "+esc(x.note):"")+(x.added_by?" · added by "+esc(who(x.added_by)):""),title=LBL[x.type];
+if(x.type==="feed"){var m=bm[x.id];title+=(x.pellet_mm?" "+x.pellet_mm+"mm":"")+" · "+(m&&m.y.kg?num(m.y.kg,1)+" kg":"kg not recorded");
+if(m&&m.y.kg){sub+=m.last?" · In use":m.y.days>0?" · finished after "+m.y.days+" days · "+num(m.y.rate,2)+" kg/day":""}else sub+=" · use can't be worked out"}
+else if(x.type==="sale"||x.type==="stock"){title+=" · "+num(x.qty)+" fish";if(x.type==="sale"&&+x.kg>0){title+=" · "+num(x.kg,1)+" kg";sub+=(+x.qty>0?" · "+num(x.kg/x.qty*1000)+" g each":"")+" · "+money(x.amount/x.kg)+"/kg"}if(x.buyer)sub+=" · "+esc(x.buyer)}
+return '<div class="r"><div><b style="white-space:normal">'+title+'</b><div class="mut">'+sub+'</div><div style="margin-top:6px"><button class="b" data-edit="'+x.id+'" style="padding:4px 10px">Edit</button> <button class="b d" data-del="'+x.id+'" style="padding:4px 10px">Delete</button></div></div><b>'+(x.type==="sale"?"+":"-")+money(x.amount)+'</b></div>'}).join("")||R("No records yet","","");
+return h+'</div><button class="b p f" data-add="'+(view==="sl"?"sale":"feed")+'">+ Add '+(view==="sl"?"sale":"expense")+'</button>'}
+
+function fish(t){
+var h='<h1>Fish</h1><div class="card">'+R("Bought","",num(t.stocked))+(t.adj?R("Adjustments","Extra fish or recounts",(t.adj>0?"+":"")+num(t.adj)):"")+R("Sold","",num(t.sold))+R("Lost","",num(t.lost))+R("Mortality rate","Lost ÷ bought or added"+(t.mort>5?' <span class="tag">High losses</span>':''),num(t.mort,1)+"%")+R("In the pond now","",num(t.fish))+'</div>';
+var aj=S.recs.filter(function(x){return x.type==="adjustment"});
+if(aj.length)h+='<div class="card">'+aj.map(function(x){return '<div class="r"><div><b>'+fd(x.rec_date)+'</b><div class="mut">'+esc(x.note)+'</div><button class="b d" data-del="'+x.id+'" style="padding:4px 10px;margin-top:6px">Delete</button></div><b>'+(x.qty>0?"+":"")+num(x.qty)+'</b></div>'}).join("")+'</div>';
+h+='<div class="row"><button class="b" data-go="aj">Adjust count</button><button class="b" data-add="mortality">+ Record loss</button></div><button class="b p f" data-go="fc">Harvest forecast</button><h2>Growth</h2><div class="card">';
+var lw=S.w[0],pw=S.w[1];
+if(lw){var a=lw.total_kg/lw.n_fish*1000,bio=t.fish*a/1000,g="";if(pw){var pa=pw.total_kg/pw.n_fish*1000,dd=day(lw.rec_date)-day(pw.rec_date);if(dd>0)g=(a>=pa?"+":"")+num(a-pa)+" g in "+dd+" days ("+num((a-pa)/dd,1)+" g a day)"}
+h+=R("Average weight","Weighed "+fd(lw.rec_date)+" · "+num(lw.n_fish)+" fish",num(a)+" g")+R("Total fish weight","Average × fish in the pond","About "+num(bio,1)+" kg")+(bio>0?R("Daily feed as % of fish weight","Uses "+LO+" to "+HI+" kg a day (estimate)",num(LO/bio*100,1)+" to "+num(HI/bio*100,1)+"%"):"")+(g?R("Growth since previous weigh-in","",g):"")}
+else h+=R("Average weight","Not weighed yet","—")+R("Total fish weight","Needs a weigh-in","—");
+h+='</div><button class="b p f" data-go="wi">+ Add weigh-in</button><p class="mut">Weigh 15 to 20 fish from different parts of the pond. The app works out the average and the total weight.</p><h2>Feed stock</h2>';
+var b=bags(),l=b[b.length-1];
+if(l&&l.kg){var e=feedNow(l),pc=Math.min(100,e.uHi/l.st*100);
+h+='<div class="card"><div class="r" style="border:0"><b>In use: '+num(l.st,1)+' kg'+(l.x.pellet_mm?' of '+l.x.pellet_mm+'mm':'')+'</b><b>Bought '+fd(l.x.rec_date)+'</b></div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="mut" style="padding-bottom:8px">As of today: about '+num(e.uLo,1)+' to '+num(e.uHi,1)+' kg used, '+num(e.lo,1)+' to '+num(e.hi,1)+' kg left. Runs out about '+e.out+'.</div>'+R("Assumed daily use","Real figures take over as bags finish",LO+" to "+HI+" kg")+'</div>'}
+else h+='<div class="card">'+R("No bag in use","Add a feed purchase with its bag size","")+'</div>';
+h+='<h2>How past bags were used</h2><div class="card">';
+var done=b.filter(function(y){return y.kg&&y.days>0&&y.used>0});
+h+=done.slice().reverse().map(function(y){return R(fd(y.x.rec_date)+" bag, "+num(y.used,1)+" kg used",y.days+" days · "+num(y.rate*2,1)+" kg every 2 days · "+num(y.rate*7,1)+" kg a week",num(y.rate,2)+" kg/day")}).join("")||R("Nothing yet","Shows once a second bag is added","");
+return h+'</div><p class="mut">A bag counts as finished when you buy the next one, unless you enter how much was left. Bags with no kg are left out. These are estimates from purchase dates, not daily feeding records.</p>'}
+
+function partners(t){
+var out=Math.max(0,t.rec-t.repaid),prof=Math.max(0,t.sales-t.rec),short=Math.max(0,t.rec-t.sales);
+var be=t.rec+(SPLIT>0?t.excl/SPLIT:0);
+var h='<h1>Partners</h1><div class="card">'+R("Total cash spent","",money(t.spent))+R("Excluded costs","Not repaid to you","-"+money(t.excl),"red")+R("Recoverable","Repaid to you first",money(t.rec))+R("Repaid to you so far","",money(t.repaid))+R("Still to repay","",money(out))+'</div>';
+h+='<div class="card">'+R("Sales so far","",money(t.sales))+R("Profit to share",short?"Sales are "+money(short)+" short of the recoverable costs":"Sales minus recoverable costs",money(prof))+R("Your "+Math.round(SPLIT*100)+"%","",money(prof*SPLIT))+R("Partner's "+Math.round((1-SPLIT)*100)+"%","",money(prof*(1-SPLIT)))+'</div>';
+h+='<div class="box"><span>Your personal break-even</span><b>'+money(be)+' in sales</b><span>Recoverable costs plus '+money(be-t.rec)+', so your '+Math.round(SPLIT*100)+'% share covers the '+money(t.excl)+' not repaid.</span></div>';
+h+='<h2>Try a sales figure</h2><div class="card"><label style="padding:10px 0">Sales (₦)<input id="wf" type="number" value="800000" inputmode="decimal"></label><div id="wr"></div></div>';h+='<h2>Money repaid to you</h2><form id="pf"><div class="two"><label>Amount (₦)<input id="pa" type="number" min="0" step="any" required inputmode="decimal"></label><label>Date<input id="pd" type="date" required value="'+today+'"></label></div><label>Note<input id="pn" type="text"></label><button class="b p f">Record repayment</button><p class="msg e" id="pm" role="alert"></p></form><div class="card" style="margin-top:10px">';
+h+=S.paid.map(function(p){return '<div class="r"><div><b>'+fd(p.rec_date)+'</b><div class="mut">'+esc(p.note)+'</div><button class="b d" data-delpay="'+p.id+'" style="padding:4px 10px;margin-top:6px">Delete</button></div><b>'+money(p.amount)+'</b></div>'}).join("")||R("No repayments yet","","");
+return h+'</div><p class="mut">Profit is sales minus all recoverable costs. Reimbursements show cash already returned to you; they are not taken off again.</p>'}
+
+function more(){
+var h='<h1>More</h1><p class="mut">'+esc(EMAIL)+' · '+(ME?ME.role:'')+'</p><div class="card"><div class="r"><div><b>Export records</b><div class="mut">Download everything as a spreadsheet (CSV)</div></div><button class="b" data-exp="1">Export</button></div><div class="r"><div><b>Settings</b><div class="mut">Daily feed use and profit split</div></div><button class="b" data-go="st">Open</button></div><div class="r"><div><b>Team and roles</b><div class="mut">Who can sign in and what they can do</div></div><button class="b" data-go="tm">Open</button></div><div class="r"><div><b>Activity</b><div class="mut">Who signed in and what changed (owner only)</div></div><button class="b" data-go="ac">Open</button></div></div><h2>Ponds</h2><div class="card">';
+h+=S.ponds.map(function(p){return '<div class="r"><div><b>'+esc(p.name)+'</b><div class="mut">'+esc(p.species)+'</div></div><button class="b d" data-delpond="'+p.id+'">Remove</button></div>'}).join("")||R("No ponds yet","","");
+h+='</div><form id="pdf"><div class="two"><label>Pond name<input id="pn2" required></label><label>Species<input id="ps2" required></label></div><button class="b p f">Add pond</button><p class="msg e" id="pm2" role="alert"></p></form>';
+h+='<h2>Team logins</h2><p class="mut">Add people in Supabase: Authentication, then Users, then Add user.</p><button class="b f" data-out="1">Sign out</button>';return h}
+
+function all(){var t=tot();fcCalc();$("s-ho").innerHTML=home(t);$("s-mo").innerHTML=money_(t);$("s-fi").innerHTML=fish(t);$("s-pt").innerHTML=partners(t);$("s-mr").innerHTML=more();wiList();whatif();fcCalc();teamRender();acRender();applyRole();
+$("pond").innerHTML=S.ponds.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>'}).join("")+'<option value="">Whole farm (no pond)</option>'}
+
+function wiCalc(){var n=+$("wn").value,w=+$("ww").value,kg=$("wu").value==="g"?w/1000:w,o=$("wres");
+if(!(n>0&&kg>0)){o.innerHTML='<p class="mut">Enter both numbers to see the average.</p>';return}
+var a=kg/n*1000,t=tot(),b=t.fish*a/1000;
+o.innerHTML='<div class="card">'+R("Average weight",num(a)+" g")+R("Estimated total fish weight","About "+num(b,1)+" kg ("+num(t.fish)+" fish)")+(b>0?R("Daily feed as % of fish weight",num(LO/b*100,1)+" to "+num(HI/b*100,1)+"%"):"")+'</div>'}
+function wiList(){var h=S.w.map(function(x){var a=x.total_kg/x.n_fish*1000;return '<div class="r"><div><b>'+fd(x.rec_date)+'</b><div class="mut">'+num(x.n_fish)+' fish · '+num(x.total_kg,2)+' kg · '+num(a)+' g average'+(x.note?' · '+esc(x.note):'')+'</div><button class="b d" data-delw="'+x.id+'" style="padding:4px 10px;margin-top:6px">Delete</button></div></div>'}).join("");
+$("wlist").innerHTML=h?'<h2>Past weigh-ins</h2><div class="card">'+h+'</div>':""}
+function whatif(){var o=$("wr");if(!o)return;var t=tot(),s=+$("wf").value||0,C=t.rec,rp=Math.min(s,C),pr=Math.max(0,s-C),you=pr*SPLIT,res=rp+you-t.spent;
+function rw(a,b){return '<div class="r"><b style="white-space:normal">'+a+'</b><b>'+b+'</b></div>'}
+o.innerHTML=rw("Repay recoverable costs","-"+money(rp))+rw("Profit to share",money(pr))+rw("Your "+Math.round(SPLIT*100)+"%",money(you))+rw("Partner's "+Math.round((1-SPLIT)*100)+"%",money(pr*(1-SPLIT)))+rw("You receive in total",money(rp+you))+rw("Your result after all you have spent",money(res))+(s<C?'<p class="mut">Sales are '+money(C-s)+' short of the recoverable costs, so there is no profit to share.</p>':'')+'<p class="mut">Uses the costs recorded so far.</p>'}
+function fcCalc(){var o=$("fres");if(!o)return;LASTBE=null;var t=tot(),lw=S.w[0];
+if(!lw){o.innerHTML='<div class="card">'+R("Add a weigh-in first","The forecast starts from your latest fish weight",'<button class="b" data-go="wi" style="padding:4px 10px">Add</button>')+'</div>';return}
+var bs=bags(),fb=bs.filter(function(y){return y.kg}).pop();
+if(!fb){o.innerHTML='<div class="card">'+R("Add a feed purchase with its bag size","The forecast needs a bag price and size","")+'</div>';return}
+var w0=lw.total_kg/lw.n_fish,tg=(+$("ft").value||0)/1000,P=+$("fp").value||0,loss=(+$("fl").value||0)/100,fcr=+$("fx").value||0,pct=(+$("fd").value||0)/100,N0=t.fish,fu=+$("ff").value;
+if(!fu){fu=2000;var fz=S.recs.filter(function(x){return x.type==="fuel"});if(fz.length){var wk=Math.max(1,(day(today)-day(fz[fz.length-1].rec_date))/7);fu=fz.reduce(function(s,x){return s+(+x.amount||0)},0)/wk}}
+if(!(tg>w0)||!(pct>0)||!(fcr>0)||!(N0>0)){o.innerHTML='<div class="card">'+R("Check the boxes","Target must be above the latest average ("+num(w0*1000)+" g), and feed % and conversion above zero","")+'</div>';return}
+var w=w0,d=0,feed=0;while(w<tg&&d<1500){var f=pct*N0*w;w+=f/fcr/N0;feed+=f;d++}
+var inUse=bs[bs.length-1]===fb,stock=inUse?(function(){var e=feedNow(fb);return(e.lo+e.hi)/2})():0,bagKg=+fb.x.bag_kg||15,bagPrice=(+fb.x.amount||0)/(+fb.x.bags||1),need=Math.max(0,feed-stock),nb=Math.ceil(need/bagKg),fcost=nb*bagPrice;
+var fuel=d/7*fu,C=t.rec+fcost+fuel,N=N0*(1-loss),kg=N*tg,be=C/kg,when=addDays(today,d);LASTBE=be;
+var h='<div class="card">'+R("Harvest date","About "+when)+R("Days to go",num(d)+" days")+R("Fish at harvest",num(N)+" fish, about "+num(kg)+" kg")+R("Feed still to buy",num(need)+" kg, "+nb+" bags, "+money(fcost))+R("Fuel until then",money(fuel))+R("Recoverable costs at harvest",money(C))+R("Break-even price per kg",money(be))+'</div>';
+if(P>0){var rev=kg*P,pr=Math.max(0,rev-C),you=pr*SPLIT,rp=Math.min(rev,C),res=rp+you-(t.spent+fcost+fuel);
+h+='<div class="card">'+R("Sales at your price",money(rev))+R("Profit to share",money(pr))+R("Your "+Math.round(SPLIT*100)+"%",money(you))+R("Partner's "+Math.round((1-SPLIT)*100)+"%",money(pr*(1-SPLIT)))+R("Your result after all you have spent",money(res))+'</div>'+(P<be?'<p class="msg e">At this price, sales do not cover the recoverable costs.</p>':'')}
+else h+='<p class="mut">Enter a price per kg to see sales, profit and each share.</p>';
+o.innerHTML=h}
+function applyRole(){var r=ME?ME.role:"viewer";document.body.classList.toggle("ro",r==="viewer"||SIM);document.body.classList.toggle("st",r==="staff");$("vb").hidden=!SIM}
+function who(e){var m=S.team.filter(function(x){return x.email.toLowerCase()===String(e).toLowerCase()})[0];return m&&m.name&&m.name!==m.email?m.name:e}
+function rsum(x){return (LBL[x.type]||x.type)+(x.type==="adjustment"?" "+(x.qty>0?"+":"")+x.qty:"")+(+x.amount?" "+money(x.amount):"")+(x.rec_date?" ("+fd(x.rec_date)+")":"")}
+async function logAct(action,summary,before,after){try{await sb.from("activity").insert({actor:EMAIL,action:action,summary:summary,before:before||null,after:after||null})}catch(e){}}
+var DK=[["amount","Amount"],["qty","Quantity"],["rec_date","Date"],["bag_kg","Bag size (kg)"],["bags","Bags"],["pellet_mm","Pellet (mm)"],["left_kg","Feed left (kg)"],["kg","Weight (kg)"],["buyer","Buyer"],["recoverable","Repaid to you"],["cost_class","Kind of cost"],["paid_by","Paid by"],["note","Note"],["type","Type"]];
+function diffTxt(a,b){if(!a||!b)return"";var o=[];DK.forEach(function(k){var x=a[k[0]]==null?"":String(a[k[0]]),y=b[k[0]]==null?"":String(b[k[0]]);if(x!==y)o.push(k[1]+": "+(x||"blank")+" → "+(y||"blank"))});return o.join("; ")}
+async function getMe(){var t=await sb.from("team").select("*").order("created_at");
+if(t.error){$("blk").hidden=false;$("blkm").textContent="Could not load roles: "+t.error.message+". Have the upgrade statements been run?";$("app").hidden=true;$("nav").hidden=true;return false}
+S.team=t.data;ME=S.team.filter(function(x){return x.email.toLowerCase()===EMAIL})[0]||null;
+if(!ME){$("blk").hidden=false;$("blkm").textContent="Your login ("+EMAIL+") has no role yet. Ask the owner to add your email under More, then Team and roles.";$("app").hidden=true;$("nav").hidden=true;return false}
+$("blk").hidden=true;$("app").hidden=false;$("nav").hidden=false;applyRole();return true}
+function teamRender(){var own=ME&&ME.role==="owner";
+$("tmlist").innerHTML='<div class="card">'+S.team.map(function(x){var me=x.email.toLowerCase()===EMAIL;
+return '<div class="r"><div><b style="white-space:normal">'+esc(who(x.email))+(me?" (you)":"")+'</b><div class="mut">'+esc(x.email)+'</div>'+(own&&!me?'<div style="margin-top:6px"><select data-role="'+esc(x.email)+'" style="padding:6px"><option value="owner"'+(x.role==="owner"?" selected":"")+'>Owner</option><option value="staff"'+(x.role==="staff"?" selected":"")+'>Staff</option><option value="viewer"'+(x.role==="viewer"?" selected":"")+'>View only</option></select> <button class="b d" data-delteam="'+esc(x.email)+'" style="padding:4px 10px">Remove</button></div>':'')+'</div><b>'+(x.role==="viewer"?"View only":x.role==="staff"?"Staff":"Owner")+'</b></div>'}).join("")+'</div>'}
+function acRender(){var o=$("aclist");if(!ME||ME.role!=="owner"){o.innerHTML="";return}
+var last={};S.act.forEach(function(a){if(a.action==="signin"&&!last[a.actor])last[a.actor]=a.created_at});
+var tm=function(t){return new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})};
+var h='<div class="card">'+(Object.keys(last).map(function(k){return R(esc(who(k)),"Last signed in "+tm(last[k]),"")}).join("")||R("No sign-ins recorded yet","",""))+'</div><div class="card">';
+h+=S.act.slice(0,100).map(function(a){var d=a.action==="edit"?diffTxt(a.before,a.after):"";
+return '<div class="r"><div><div class="mut">'+tm(a.created_at)+'</div><b style="white-space:normal">'+esc(who(a.actor))+' '+esc(a.summary||a.action)+'</b>'+(d?'<div class="mut">'+esc(d)+'</div>':'')+(a.action==="delete"&&a.before&&!a.restored?'<button class="b" data-rest="'+a.id+'" style="padding:4px 10px;margin-top:6px">Restore</button>':'')+(a.restored?'<div class="mut">Restored</div>':'')+'</div></div>'}).join("")||R("Nothing yet","","");
+o.innerHTML=h+'</div>'}
+async function load(){
+if(!await getMe())return;
+var a=await sb.from("ponds").select("*").order("created_at"),b=await sb.from("records").select("*").order("rec_date",{ascending:false}).order("created_at",{ascending:false}),c=await sb.from("reimbursements").select("*").order("rec_date",{ascending:false});
+if(a.error||b.error||c.error){$("s-ho").innerHTML='<p class="msg e">Could not load data. Check your connection, and that the upgrade statements in migration.sql were run.</p>';return}
+var w=await sb.from("weigh_ins").select("*").order("rec_date",{ascending:false}),st=await sb.from("settings").select("*").eq("id",1).maybeSingle();
+S.ponds=a.data;S.recs=b.data;S.paid=c.data;S.w=w.error?[]:w.data;
+if(ME.role==="owner"){var ac=await sb.from("activity").select("*").order("created_at",{ascending:false}).limit(150);S.act=ac.error?[]:ac.data}else S.act=[];
+if(st.data){LO=+st.data.feed_lo;HI=+st.data.feed_hi;SPLIT=(+st.data.my_share)/100;$("s1").value=LO;$("s2").value=HI;$("s3").value=st.data.my_share}
+all()}
+var hist=[],SUB=["ad","wi","aj","st","fc","tm","ac"];
+function go(id,bk){if(!bk){if(SUB.indexOf(id)>-1&&cur!==id)hist.push(cur);else if(SUB.indexOf(id)<0)hist=[]}cur=id;document.querySelectorAll("#app>section").forEach(function(s){s.hidden=s.id!=="s-"+id});
+var on=({ad:"mo",wi:"fi",aj:"fi",st:"mr",fc:"fi",tm:"mr",ac:"mr"})[id]||id;document.querySelectorAll("nav button").forEach(function(b){if(b.dataset.n===on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});window.scrollTo(0,0)}
+function salec(){var o=$("sinfo");if($("type").value!=="sale"){o.textContent="";return}var n=+$("qty").value,k=+$("skg").value,p=+$("spk").value,a=(k>0&&p>0)?k*p:+$("amt").value,x=[];
+if(n>0&&k>0)x.push("Average fish "+num(k/n*1000)+" g");if(k>0&&a>0)x.push(money(a/k)+" per kg");if(k>0&&p>0)x.push("Amount = weight × price = "+money(k*p));o.textContent=x.join(" · ")}
+function typeUI(){var t=$("type").value,c=COST.indexOf(t)>-1;
+$("lftl").hidden=!(t==="feed"&&$("fin").value==="n");$("salef").hidden=t!=="sale";$("feedf").hidden=t!=="feed";$("costf").hidden=!c;$("qty").parentNode.hidden=t==="feed"||t==="expense";
+$("qlab").textContent=t==="sale"?"Number of fish sold":t==="fuel"?"Litres (optional)":t==="treatment"?"Fish treated (optional)":"Number of fish";
+$("hint").textContent=t==="feed"?"Bag size can be left blank if you don't know it. Assumes the previous bag was finished.":""}
+function endEdit(){editId=null;$("sv").textContent="Save record";$("cancel").hidden=true;$("adt").textContent="Add record"}
+function openAdd(t){endEdit();$("f").reset();$("date").value=today;$("bgs").value=1;if(t)$("type").value=t;typeUI();$("msg").textContent="";go("ad")}
+function csv(){var cols=["rec_date","type","pond","qty","amount","recoverable","cost_class","paid_by","bag_kg","bags","left_kg","pellet_mm","brand","kg","buyer","added_by","note"];
+var rows=[cols.join(",")].concat(S.recs.map(function(x){return cols.map(function(c){var v=c==="pond"?pname(x.pond_id):x[c];v=v==null?"":String(v);return '"'+v.replace(/"/g,'""')+'"'}).join(",")}));
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"}));a.download="pond-ledger-records.csv";document.body.appendChild(a);a.click();a.remove()}
+
+document.addEventListener("click",async function(e){
+var el=e.target.closest("button");if(!el)return;var d=el.dataset;
+if(d.back){go(hist.pop()||"ho",true);return}
+if(d.feedgo){filt="feed";view="sp";all();go("mo");return}
+if(d.sim){SIM=d.sim==="1";applyRole();if(SIM)go("ho");return}
+if(d.delteam){if(!d.sure){el.dataset.sure="1";el.textContent="Tap again to remove";return}var tr=await sb.from("team").delete().eq("email",d.delteam);if(!tr.error)logAct("team","removed "+d.delteam+" from the team");await load();return}
+if(d.rest){var a=S.act.filter(function(q){return q.id===d.rest})[0];if(!a||!a.before)return;var rr=await sb.from("records").insert(a.before);if(rr.error){el.textContent="Could not restore";return}
+await sb.from("activity").update({restored:true}).eq("id",a.id);logAct("restore","restored "+a.summary.replace(/^deleted /,""));await load();return}
+if(d.go){go(d.go);return}
+if(d.add){openAdd(d.add);return}
+if(d.view){view=d.view;all();return}
+if(d.filt){filt=d.filt;all();return}
+if(d.exp){csv();return}
+if(d.out){sb.auth.signOut();return}
+if(d.edit){var x=S.recs.filter(function(r){return r.id===d.edit})[0];if(!x)return;
+openAdd(x.type);editId=x.id;$("pond").value=x.pond_id||"";$("qty").value=+x.qty?x.qty:"";$("amt").value=+x.amount?x.amount:"";$("date").value=x.rec_date;$("paid").value=x.paid_by||"";
+$("mm").value=x.pellet_mm||"";$("bkg").value=x.bag_kg||"";$("bgs").value=x.bags||1;$("brand").value=x.brand||"";$("cls").value=x.cost_class||"operating";$("rec").value=x.recoverable===false?"no":"yes";$("note").value=x.note||"";$("skg").value=x.kg||"";$("buyer").value=x.buyer||"";$("spk").value=(x.kg&&x.amount)?Math.round(x.amount/x.kg*100)/100:"";$("lft").value=x.left_kg||"";$("fin").value=x.left_kg?"n":"y";typeUI();
+$("sv").textContent="Update record";$("cancel").hidden=false;$("adt").textContent="Edit record";return}
+if(d.del||d.delpay||d.delpond||d.delw){if(!d.sure){el.dataset.sure="1";el.textContent="Tap again to delete";return}
+if(d.del){var o=S.recs.filter(function(q){return q.id===d.del})[0];var dr=await sb.from("records").delete().eq("id",d.del);if(!dr.error&&o)logAct("delete","deleted "+rsum(o),o,null)}if(d.delpay){var pp=S.paid.filter(function(q){return q.id===d.delpay})[0];var pr=await sb.from("reimbursements").delete().eq("id",d.delpay);if(!pr.error&&pp)logAct("delete","deleted repayment "+money(pp.amount)+" ("+fd(pp.rec_date)+")")}if(d.delpond){var pn=S.ponds.filter(function(q){return q.id===d.delpond})[0];var pd2=await sb.from("ponds").delete().eq("id",d.delpond);if(!pd2.error)logAct("delete","removed pond "+(pn?pn.name:"")+" and its records")}if(d.delw){var ww=S.w.filter(function(q){return q.id===d.delw})[0];var wr=await sb.from("weigh_ins").delete().eq("id",d.delw);if(!wr.error&&ww)logAct("delete","deleted weigh-in of "+fd(ww.rec_date))}await load()}});
+document.addEventListener("change",async function(e){var r=e.target.dataset&&e.target.dataset.role;if(!r)return;var q=await sb.from("team").update({role:e.target.value}).eq("email",r);if(!q.error)logAct("team","changed "+r+" to "+e.target.value);await load()});
+$("cancel").onclick=function(){endEdit();go("mo")};
+$("type").onchange=typeUI;$("fin").onchange=typeUI;
+$("cls").onchange=function(){$("rec").value=this.value==="infrastructure"?"no":"yes"};
+$("f").onsubmit=async function(e){e.preventDefault();var m=$("msg");m.className="msg e";var t=$("type").value;
+if(!$("pond").value&&["stock","sale","mortality","feed"].indexOf(t)>-1&&S.ponds.length){m.textContent="Choose a pond for this record.";return}
+if(["stock","sale","mortality"].indexOf(t)>-1&&!(+$("qty").value>0)){m.textContent="Enter the number of fish.";return}
+var feed=t==="feed",kg=feed&&+$("bkg").value>0?+$("bkg").value:null,bg=feed?(+$("bgs").value||1):null,cost=COST.indexOf(t)>-1;
+var pl={pond_id:$("pond").value||null,type:t,qty:feed?(kg?kg*bg:0):(+$("qty").value||0),amount:+$("amt").value||((t==="sale"&&+$("skg").value>0&&+$("spk").value>0)?+$("skg").value*+$("spk").value:0),kg:t==="sale"&&+$("skg").value>0?+$("skg").value:null,buyer:t==="sale"?($("buyer").value.trim()||null):null,note:$("note").value.trim(),rec_date:$("date").value||today,paid_by:$("paid").value.trim()||null,
+bag_kg:kg,bags:feed?bg:null,left_kg:feed&&$("fin").value==="n"?(+$("lft").value||0):null,pellet_mm:feed&&+$("mm").value>0?+$("mm").value:null,brand:feed?($("brand").value.trim()||null):null,cost_class:cost?$("cls").value:"operating",recoverable:cost?$("rec").value==="yes":true};
+var wasEdit=editId,old=wasEdit?S.recs.filter(function(q){return q.id===wasEdit})[0]:null;if(!wasEdit)pl.added_by=EMAIL;
+var r=editId?await sb.from("records").update(pl).eq("id",editId):await sb.from("records").insert(pl);
+if(r.error){m.textContent="Could not save: "+r.error.message;return}
+if(wasEdit)logAct("edit","edited "+rsum(pl),old,pl);else logAct("add","added "+rsum(pl),null,pl);
+endEdit();await load();go("mo")};
+document.addEventListener("submit",async function(e){var id=e.target.id;
+if(id==="tf"){e.preventDefault();var em=$("te").value.trim().toLowerCase();if(!em){return}var tq=await sb.from("team").insert({email:em,name:$("tn").value.trim()||em,role:$("tr").value});if(tq.error){$("tm").textContent="Could not add: "+tq.error.message;return}$("tm").textContent="";$("te").value="";$("tn").value="";logAct("team","added "+em+" as "+$("tr").value);await load();return}
+if(id==="wif"){e.preventDefault();var n=+$("wn").value,w=+$("ww").value,kg=$("wu").value==="g"?w/1000:w;if(!(n>0&&kg>0)){$("wm").textContent="Enter the number of fish and their total weight.";return}
+var r1=await sb.from("weigh_ins").insert({rec_date:$("wd").value||today,n_fish:n,total_kg:kg,note:$("wnote").value.trim()});if(r1.error){$("wm").textContent="Could not save: "+r1.error.message+" (have the upgrade statements been run?)";return}
+$("wn").value="";$("ww").value="";$("wnote").value="";$("wm").textContent="";logAct("add","added a weigh-in: "+num(n)+" fish, "+num(kg,2)+" kg");await load();go("fi");return}
+if(id==="ajf"){e.preventDefault();var k=+$("ajn").value;if(!(k>0)){$("ajm").textContent="Enter a number of fish.";return}
+var r2=await sb.from("records").insert({pond_id:null,type:"adjustment",qty:($("ajt").value==="add"?1:-1)*k,amount:0,note:$("ajr").value+($("ajx").value.trim()?" · "+$("ajx").value.trim():""),rec_date:$("ajd").value||today});if(r2.error){$("ajm").textContent="Could not save: "+r2.error.message+" (have the upgrade statements been run?)";return}
+logAct("add","added a count adjustment of "+($("ajt").value==="add"?"+":"-")+k);$("ajn").value="";$("ajx").value="";$("ajm").textContent="";await load();go("fi");return}
+if(id==="stf"){e.preventDefault();var lo=+$("s1").value,hi=+$("s2").value,sh=+$("s3").value;if(!(lo>0&&hi>=lo&&sh>0&&sh<100)){$("sm").textContent="Check the numbers: low must not be above high, and your share must be between 1 and 99.";return}
+var r3=await sb.from("settings").upsert({id:1,feed_lo:lo,feed_hi:hi,my_share:sh});if(r3.error){$("sm").textContent="Could not save: "+r3.error.message;return}$("sm").textContent="";logAct("settings","changed settings: feed use "+lo+" to "+hi+" kg a day, your share "+sh+"%");await load();go("mr");return}
+if(id==="pf"){e.preventDefault();var r=await sb.from("reimbursements").insert({amount:+$("pa").value,rec_date:$("pd").value,note:$("pn").value.trim()});if(r.error){$("pm").textContent="Could not save: "+r.error.message;return}logAct("add","recorded a repayment of "+money(+$("pa").value));await load()}
+if(id==="pdf"){e.preventDefault();var q=await sb.from("ponds").insert({name:$("pn2").value.trim(),species:$("ps2").value.trim()});if(q.error){$("pm2").textContent="Could not add: "+q.error.message;return}await load()}});
+$("lf").onsubmit=async function(e){e.preventDefault();$("lmsg").textContent="";justLogged=true;var r=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+if(r.error){justLogged=false;$("lmsg").textContent="Wrong email or password. Try again.";return}$("pw").value="";show(r.data.session)};
+async function show(s){$("login").hidden=!!s;$("app").hidden=!s;$("nav").hidden=!s;$("blk").hidden=true;if(s){EMAIL=(s.user.email||"").toLowerCase();await load();if(justLogged&&ME){justLogged=false;logAct("signin","signed in")}go(cur)}else{ME=null;SIM=false;document.body.className=""}}
+sb.auth.getSession().then(function(r){show(r.data.session)});
+sb.auth.onAuthStateChange(function(ev){if(ev==="SIGNED_OUT")show(null)});
+document.addEventListener("input",function(){wiCalc();whatif();fcCalc();salec()});
+$("date").value=today;$("wd").value=today;$("ajd").value=today;typeUI();wiCalc();
+})();
+</script>
+</body>
+</html>
